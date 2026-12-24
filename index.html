@@ -132,7 +132,7 @@
 </head>
 <body>
   <div id="grid" class="grid"></div>
-  <button type="button" id="reset-btn" class="reset-btn" onclick="hardRefreshSite()">Reset</button>
+  <button type="button" id="reset-btn" class="reset-btn">Reset</button>
   <script>
     const STORAGE_KEY = 'outfit-clicks';
 
@@ -233,37 +233,6 @@
       });
       return (await Promise.all(checks)).filter(Boolean);
     }
-
-
-    //borrar cache manual
-    async function hardRefreshSite() {
-      try {
-    // 1. Borrar Cache API (PWA / Service Workers)
-        if ('caches' in window) {
-          const cacheNames = await caches.keys();
-          await Promise.all(cacheNames.map(name => caches.delete(name)));
-        }
-
-    // 2. Desregistrar Service Workers activos
-        if ('serviceWorker' in navigator) {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(registrations.map(reg => reg.unregister()));
-        }
-
-    // 3. Opcional: limpiar almacenamiento local si no guardas votos/contadores ahí
-    // localStorage.clear();
-    // sessionStorage.clear();
-      } catch (e) {
-        console.warn('Error limpiando caché:', e);
-      }
-
-  // 4. Recargar rompiendo la caché del navegador (Cache-Busting)
-      const url = new URL(window.location.href);
-      url.searchParams.set('v', Date.now());
-      window.location.replace(url.toString());
-    }
-
-
 
     async function init() {
       const grid = document.getElementById('grid');
